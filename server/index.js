@@ -38,6 +38,19 @@ app.use(
 
 app.get("/api/health", (c) => c.json({ ok: true, service: "fartnut-chaos" }));
 
+app.use("/js/*", async (c, next) => {
+  await next();
+  c.res.headers.set("Cache-Control", "no-cache");
+});
+app.use("/styles.css", async (c, next) => {
+  await next();
+  c.res.headers.set("Cache-Control", "no-cache");
+});
+app.use("/index.html", async (c, next) => {
+  await next();
+  c.res.headers.set("Cache-Control", "no-cache");
+});
+
 app.get("/api/ideas", (c) => {
   const status = c.req.query("status") || "open";
   const limit = Math.min(100, Math.max(1, Number(c.req.query("limit") || 50)));
