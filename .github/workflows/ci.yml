@@ -22,6 +22,7 @@ jobs:
           test -f js/chaos.js
           test -f server/index.js
           grep -q 'js/main.js' index.html
+          grep -q 'initChaosBoard' js/main.js
           grep -q '/api/health' server/index.js
       - name: Syntax check server
         run: node --check server/index.js && node --check server/db.js
