@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Static entrypoints exist
+        run: |
+          test -f index.html
+          test -f js/main.js
+          test -f js/chaos.js
+          test -f server/index.js
+          grep -q 'js/main.js' index.html
+          grep -q '/api/health' server/index.js
+      - name: Syntax check server
+        run: node --check server/index.js && node --check server/db.js
+
+  auto-merge-chaos:
+    if: github.event_name == 'pull_request'
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Enable auto-merge for chaos drops
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: ${{ github.event.pull_request.title }}
+          USER: ${{ github.event.pull_request.user.login }}
+          NUM: ${{ github.event.pull_request.number }}
+        run: |
+          echo "PR #$NUM by $USER title=$TITLE"
+          if echo "$TITLE" | grep -qi 'chaos drop'; then
+            gh pr merge "$NUM" --repo "$GITHUB_REPOSITORY" --auto --squash
+          elif echo "$USER" | grep -qi 'cursor'; then
+            gh pr merge "$NUM" --repo "$GITHUB_REPOSITORY" --auto --squash
+          else
+            echo "Not a chaos/cursor PR — skip auto-merge"
+          fi

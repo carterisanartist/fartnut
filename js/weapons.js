@@ -1,0 +1,71 @@
+export const WEAPONS = {
+  toot: {
+    id: "toot",
+    name: "Classic Toot",
+    color: "#9acd32",
+    hot: "#c8e86a",
+    damage: 28,
+    speed: 540,
+    life: 1.05,
+    radius: 7,
+    cooldown: 0.26,
+    ammoCost: 1,
+    spread: 0.05,
+    count: 1,
+    knockback: 40,
+  },
+  chili: {
+    id: "chili",
+    name: "Chili Blast",
+    color: "#ff6b35",
+    hot: "#ffd166",
+    damage: 42,
+    speed: 420,
+    life: 0.85,
+    radius: 11,
+    cooldown: 0.48,
+    ammoCost: 2,
+    spread: 0.02,
+    count: 1,
+    knockback: 70,
+    splash: 48,
+  },
+  beans: {
+    id: "beans",
+    name: "Bean Burst",
+    color: "#7bdff2",
+    hot: "#b2f7ef",
+    damage: 14,
+    speed: 500,
+    life: 0.7,
+    radius: 5,
+    cooldown: 0.38,
+    ammoCost: 1,
+    spread: 0.28,
+    count: 5,
+    knockback: 25,
+  },
+  silent: {
+    id: "silent",
+    name: "Silent But Deadly",
+    color: "#c77dff",
+    hot: "#e0aaff",
+    damage: 34,
+    speed: 280,
+    life: 1.6,
+    radius: 9,
+    cooldown: 0.55,
+    ammoCost: 1,
+    spread: 0,
+    count: 1,
+    knockback: 20,
+    homing: 2.8,
+  },
+};
+
+export const WEAPON_ORDER = ["toot", "chili", "beans", "silent"];
+
+export function nextWeapon(id) {
+  const i = WEAPON_ORDER.indexOf(id);
+  return WEAPON_ORDER[(i + 1) % WEAPON_ORDER.length];
+}

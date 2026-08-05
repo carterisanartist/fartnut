@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FartNut</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="brand-row">
+          <div class="brand-mark">FARTNUT</div>
+          <button id="mute-btn" class="hud-chip" type="button" title="Mute (M)">SOUND ON</button>
+        </div>
+        <div id="kill-feed"></div>
+      </div>
+      <div class="hud-center">
+        <div id="weapon"></div>
+        <div id="ammo"></div>
+        <div id="ability"></div>
+      </div>
+      <div class="hud-right">
+        <div id="scoreboard"></div>
+        <div id="round-timer"></div>
+      </div>
+    </div>
+
+    <div id="menu" class="overlay">
+      <div class="menu-bg"></div>
+      <div class="menu-shell">
+        <div class="menu-content">
+          <h1 class="logo">FARTNUT</h1>
+          <p class="tagline">You control the AI. The AI controls the game.</p>
+          <p class="tagline-sub">Peanut fighters. Fart loadouts. Tropical islands. Twice a week the crowd rewrites reality.</p>
+          <div class="menu-panel">
+            <label>
+              Peanut skin
+              <div id="skin-picker" class="skin-picker"></div>
+            </label>
+            <label>
+              Island seed
+              <input id="seed-input" type="text" maxlength="16" placeholder="random" />
+            </label>
+            <label>
+              Opponents
+              <select id="bots-select">
+                <option value="3">3 bots</option>
+                <option value="4" selected>4 bots</option>
+                <option value="5">5 bots</option>
+                <option value="7">7 bots</option>
+              </select>
+            </label>
+            <label class="check-row">
+              <input id="lab-mode" type="checkbox" checked />
+              Lab Mode (quieter + trackpad aim assist)
+            </label>
+            <button id="start-btn" class="cta">DROP IN</button>
+            <button id="chaos-open-btn" class="ghost" type="button">COMMAND THE NUT</button>
+          </div>
+          <p class="controls-hint">
+            WASD move · mouse aim · click/space toot · Q/E or scroll swap weapon ·
+            Shift/right-click dash · R reload · M mute · Esc pause
+          </p>
+        </div>
+
+        <aside id="chaos-panel" class="chaos-panel" aria-label="Command the Nut">
+          <div class="chaos-head">
+            <h2>Command the Nut</h2>
+            <p>Players write the backlog. The cloud agent ships majority will Tue &amp; Fri.</p>
+          </div>
+          <form id="chaos-form" class="chaos-form">
+            <label for="chaos-input">Tell the AI what to do to this game</label>
+            <textarea id="chaos-input" maxlength="280" rows="3" placeholder="make it 3D / dating sim / laser nuts / reverse gravity..."></textarea>
+            <div class="chaos-form-row">
+              <span id="chaos-count">0/280</span>
+              <button type="submit" class="cta chaos-submit">SUBMIT CHAOS</button>
+            </div>
+            <p id="chaos-status" class="chaos-status" role="status"></p>
+          </form>
+          <div class="chaos-section">
+            <h3>Last Drop</h3>
+            <div id="chaos-drops" class="chaos-drops">Loading drops…</div>
+          </div>
+          <div class="chaos-section">
+            <h3>Crowd backlog</h3>
+            <div id="chaos-ideas" class="chaos-ideas">Loading ideas…</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div id="pause" class="overlay hidden">
+      <div class="menu-content compact">
+        <h2>Paused</h2>
+        <p class="pause-tip">Looks like a spreadsheet if anyone walks by. You're welcome.</p>
+        <button id="resume-btn" class="cta">RESUME</button>
+        <button id="quit-btn" class="ghost">Quit to menu</button>
+      </div>
+    </div>
+
+    <div id="end" class="overlay hidden">
+      <div class="menu-content compact">
+        <h2 id="end-title">Victory</h2>
+        <p id="end-sub"></p>
+        <div id="end-scores"></div>
+        <button id="again-btn" class="cta">ANOTHER ISLAND</button>
+        <button id="menu-btn" class="ghost">Main menu</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

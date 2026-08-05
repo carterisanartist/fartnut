@@ -1,0 +1,34 @@
+name: Chaos Agent
+
+on:
+  schedule:
+    # Tue & Fri 16:00 UTC
+    - cron: "0 16 * * 2,5"
+  workflow_dispatch:
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/chaos-agent/package-lock.json
+
+      - name: Install chaos agent
+        working-directory: tools/chaos-agent
+        run: npm install
+
+      - name: Launch Cursor Cloud Agent
+        working-directory: tools/chaos-agent
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          CHAOS_API_BASE: https://fartnut.com
+          CHAOS_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          CHAOS_MIN_VOTES: "3"
+          CHAOS_MODEL: composer-2.5
+        run: npx tsx src/index.ts
