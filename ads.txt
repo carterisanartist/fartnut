@@ -1,0 +1,6 @@
+# NitroPay / verified sellers placeholder
+# Replace after NitroPay onboarding emails you the real lines.
+# Example format:
+# google.com, pub-XXXXXXXX, DIRECT, f08c47fec0942fa0
+#
+# Keep this file at https://fartnut.com/ads.txt

@@ -3,11 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FartNut</title>
+  <title>FartNut — You control the AI. The AI controls the game.</title>
+  <meta name="description" content="Peanut fighters with fart guns on tropical islands. Players upvote chaos; a cloud AI ships the majority will every Tuesday and Friday." />
+  <link rel="canonical" href="https://fartnut.com/" />
+
+  <!-- Open Graph / iMessage / Discord / Twitter cards -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FartNut" />
+  <meta property="og:url" content="https://fartnut.com/" />
+  <meta property="og:title" content="FartNut — You control the AI. The AI controls the game." />
+  <meta property="og:description" content="Command the Nut. Vote up chaos. Watch peanuts with fart guns get rewritten by the crowd twice a week." />
+  <meta property="og:image" content="https://fartnut.com/og-card.jpg" />
+  <meta property="og:image:secure_url" content="https://fartnut.com/og-card.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="FartNut — peanut fighters with fart guns on a tropical island" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FartNut — You control the AI. The AI controls the game." />
+  <meta name="twitter:description" content="Command the Nut. Vote up chaos. Cloud AI ships the majority will Tue & Fri." />
+  <meta name="twitter:image" content="https://fartnut.com/og-card.jpg" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+
+  <!-- NitroPay: set window.nitroAds siteId after approval, then uncomment script -->
+  <script>
+    window.nitroAds = window.nitroAds || { createAd: function () { return { on: function () {} }; }, queue: [] };
+  </script>
+  <!--
+  <script data-cfasync="false" async src="https://s.nitropay.com/ads-XXX.js"></script>
+  -->
 </head>
 <body>
   <div id="app">
@@ -64,6 +92,7 @@
             <button id="start-btn" class="cta">DROP IN</button>
             <button id="chaos-open-btn" class="ghost" type="button">COMMAND THE NUT</button>
           </div>
+          <div id="menu-ad" class="ad-slot" data-nitro="fartnut-menu" aria-hidden="true"></div>
           <p class="controls-hint">
             WASD move · mouse aim · click/space toot · Q/E or scroll swap weapon ·
             Shift/right-click dash · R reload · M mute · Esc pause
@@ -74,6 +103,11 @@
           <div class="chaos-head">
             <h2>Command the Nut</h2>
             <p>Players write the backlog. The cloud agent ships majority will Tue &amp; Fri.</p>
+            <div class="chaos-countdown" aria-live="polite">
+              <span class="chaos-countdown-label">Next AI drop</span>
+              <strong id="chaos-countdown">--d --h --m --s</strong>
+              <span id="chaos-countdown-when" class="chaos-countdown-when"></span>
+            </div>
           </div>
           <form id="chaos-form" class="chaos-form">
             <label for="chaos-input">Tell the AI what to do to this game</label>
@@ -92,6 +126,7 @@
             <h3>Crowd backlog</h3>
             <div id="chaos-ideas" class="chaos-ideas">Loading ideas…</div>
           </div>
+          <div id="chaos-ad" class="ad-slot" data-nitro="fartnut-chaos" aria-hidden="true"></div>
         </aside>
       </div>
     </div>
@@ -100,6 +135,7 @@
       <div class="menu-content compact">
         <h2>Paused</h2>
         <p class="pause-tip">Looks like a spreadsheet if anyone walks by. You're welcome.</p>
+        <div id="pause-ad" class="ad-slot" data-nitro="fartnut-pause" aria-hidden="true"></div>
         <button id="resume-btn" class="cta">RESUME</button>
         <button id="quit-btn" class="ghost">Quit to menu</button>
       </div>
@@ -110,11 +146,13 @@
         <h2 id="end-title">Victory</h2>
         <p id="end-sub"></p>
         <div id="end-scores"></div>
+        <div id="end-ad" class="ad-slot" data-nitro="fartnut-end" aria-hidden="true"></div>
         <button id="again-btn" class="cta">ANOTHER ISLAND</button>
         <button id="menu-btn" class="ghost">Main menu</button>
       </div>
     </div>
   </div>
-  <script type="module" src="js/main.js?v=3"></script>
+  <script type="module" src="js/main.js?v=5"></script>
+  <script type="module" src="js/ads.js?v=5"></script>
 </body>
 </html>
