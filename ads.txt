@@ -1,6 +1,8 @@
-# NitroPay / verified sellers placeholder
-# Replace after NitroPay onboarding emails you the real lines.
-# Example format:
-# google.com, pub-XXXXXXXX, DIRECT, f08c47fec0942fa0
+# Adsterra + future verified sellers
+# After Adsterra approves fartnut.com, open:
+#   Publishers → your site → ads.txt
+# and REPLACE this file with their exact lines.
 #
-# Keep this file at https://fartnut.com/ads.txt
+# Temporary starter entries commonly required by Adsterra (verify in dashboard):
+adsterra.com, 222235, DIRECT
+# Keep this at https://fartnut.com/ads.txt
