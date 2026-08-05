@@ -1,12 +1,16 @@
 const STORAGE_KEY = "fartnut_voter_v1";
 
 function getVoterId() {
-  let id = localStorage.getItem(STORAGE_KEY);
-  if (!id) {
-    id = crypto.randomUUID?.() || `v_${Math.random().toString(36).slice(2)}_${Date.now()}`;
-    localStorage.setItem(STORAGE_KEY, id);
+  try {
+    let id = localStorage.getItem(STORAGE_KEY);
+    if (!id) {
+      id = crypto.randomUUID?.() || `v_${Math.random().toString(36).slice(2)}_${Date.now()}`;
+      localStorage.setItem(STORAGE_KEY, id);
+    }
+    return id;
+  } catch {
+    return `ephemeral_${Math.random().toString(36).slice(2)}`;
   }
-  return id;
 }
 
 function escapeHtml(str) {
@@ -19,10 +23,12 @@ function escapeHtml(str) {
 
 async function api(path, options = {}) {
   const headers = {
-    "Content-Type": "application/json",
     "X-Voter": getVoterId(),
     ...(options.headers || {}),
   };
+  if (options.body && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
   const res = await fetch(path, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
@@ -39,35 +45,42 @@ export function initChaosBoard() {
   const openBtn = document.getElementById("chaos-open-btn");
   const panel = document.getElementById("chaos-panel");
 
-  if (!form || !input) return;
+  if (!ideasEl || !dropsEl) return;
+  if (panel?.dataset.chaosReady === "1") {
+    refresh();
+    return;
+  }
+  panel.dataset.chaosReady = "1";
 
   openBtn?.addEventListener("click", () => {
     panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    input.focus();
+    input?.focus();
   });
 
-  input.addEventListener("input", () => {
-    count.textContent = `${input.value.length}/280`;
+  input?.addEventListener("input", () => {
+    if (count) count.textContent = `${input.value.length}/280`;
   });
 
-  form.addEventListener("submit", async (e) => {
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const text = input.value.trim();
+    const text = input?.value.trim() || "";
     if (!text) return;
-    status.textContent = "Sending to the chaos council…";
+    if (status) status.textContent = "Sending to the chaos council…";
     try {
       const result = await api("/api/ideas", {
         method: "POST",
         body: JSON.stringify({ text }),
       });
-      input.value = "";
-      count.textContent = "0/280";
-      status.textContent = result.deduped
-        ? "Already on the board — upvote it instead."
-        : "Queued. Bribe the crowd with upvotes.";
+      if (input) input.value = "";
+      if (count) count.textContent = "0/280";
+      if (status) {
+        status.textContent = result.deduped
+          ? "Already on the board — upvote it instead."
+          : "Queued. Bribe the crowd with upvotes.";
+      }
       await refresh();
     } catch (err) {
-      status.textContent = err.message || "Failed to submit";
+      if (status) status.textContent = err.message || "Failed to submit";
     }
   });
 
@@ -79,9 +92,10 @@ export function initChaosBoard() {
       ]);
       renderIdeas(ideasData.ideas || []);
       renderDrops(dropsData.drops || []);
-    } catch {
+    } catch (err) {
       ideasEl.innerHTML = `<p class="chaos-empty">Board offline — try again soon.</p>`;
       dropsEl.innerHTML = `<p class="chaos-empty">No drops yet.</p>`;
+      if (status) status.textContent = err.message || "Board offline";
     }
   }
 
@@ -107,13 +121,18 @@ export function initChaosBoard() {
         const id = btn.getAttribute("data-vote");
         btn.disabled = true;
         try {
-          const result = await api(`/api/ideas/${id}/vote`, { method: "POST", body: "{}" });
-          status.textContent = result.alreadyVoted
-            ? "You already voted that one."
-            : "Vote locked in.";
+          const result = await api(`/api/ideas/${id}/vote`, {
+            method: "POST",
+            body: "{}",
+          });
+          if (status) {
+            status.textContent = result.alreadyVoted
+              ? "You already voted that one."
+              : "Vote locked in.";
+          }
           await refresh();
         } catch (err) {
-          status.textContent = err.message || "Vote failed";
+          if (status) status.textContent = err.message || "Vote failed";
           btn.disabled = false;
         }
       });
@@ -131,7 +150,11 @@ export function initChaosBoard() {
       <article class="chaos-drop">
         <time>${escapeHtml(drop.created_at)}</time>
         <p>${escapeHtml(drop.summary)}</p>
-        ${drop.pr_url ? `<a href="${escapeHtml(drop.pr_url)}" target="_blank" rel="noopener">PR</a>` : ""}
+        ${
+          drop.pr_url
+            ? `<a href="${escapeHtml(drop.pr_url)}" target="_blank" rel="noopener">PR</a>`
+            : ""
+        }
       </article>`
       )
       .join("");
@@ -139,4 +162,7 @@ export function initChaosBoard() {
 
   refresh();
   setInterval(refresh, 45000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refresh();
+  });
 }
