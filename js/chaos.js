@@ -103,17 +103,21 @@ export function initChaosBoard() {
 
   function renderIdeas(ideas) {
     if (!ideas.length) {
-      ideasEl.innerHTML = `<p class="chaos-empty">Empty backlog. Be the first chaos goblin.</p>`;
+      ideasEl.innerHTML = `<p class="chaos-empty">Queue clear. File the first mission.</p>`;
       return;
     }
     ideasEl.innerHTML = ideas
       .map(
-        (idea) => `
-      <article class="chaos-idea" data-id="${idea.id}">
-        <button type="button" class="chaos-vote" data-vote="${idea.id}" aria-label="Upvote">
-          ▲ ${idea.votes}
+        (idea, i) => `
+      <article class="chaos-idea${i === 0 ? " chaos-idea-lead" : ""}" data-id="${idea.id}">
+        <button type="button" class="chaos-vote" data-vote="${idea.id}" aria-label="Upvote idea ${idea.id}">
+          <span class="chaos-vote-arrow">▲</span>
+          <span class="chaos-vote-count">${idea.votes}</span>
         </button>
-        <p>${escapeHtml(idea.text)}</p>
+        <div class="chaos-idea-body">
+          ${i === 0 ? `<span class="chaos-idea-rank">Priority target</span>` : `<span class="chaos-idea-rank">Rank ${i + 1}</span>`}
+          <p>${escapeHtml(idea.text)}</p>
+        </div>
       </article>`
       )
       .join("");
@@ -143,20 +147,22 @@ export function initChaosBoard() {
 
   function renderDrops(drops) {
     if (!drops.length) {
-      dropsEl.innerHTML = `<p class="chaos-empty">No AI drops yet. First ship lands after the crowd votes.</p>`;
+      dropsEl.innerHTML = `<p class="chaos-empty">No drops logged. First ship lands after the crowd ranks a mission.</p>`;
       return;
     }
     dropsEl.innerHTML = drops
       .map(
         (drop) => `
       <article class="chaos-drop">
-        <time>${escapeHtml(drop.created_at)}</time>
+        <div class="chaos-drop-meta">
+          <time>${escapeHtml(drop.created_at)}</time>
+          ${
+            drop.pr_url
+              ? `<a href="${escapeHtml(drop.pr_url)}" target="_blank" rel="noopener">View PR</a>`
+              : ""
+          }
+        </div>
         <p>${escapeHtml(drop.summary)}</p>
-        ${
-          drop.pr_url
-            ? `<a href="${escapeHtml(drop.pr_url)}" target="_blank" rel="noopener">PR</a>`
-            : ""
-        }
       </article>`
       )
       .join("");

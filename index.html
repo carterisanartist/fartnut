@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 
   <!-- NitroPay: set window.nitroAds siteId after approval, then uncomment script -->
   <script>
@@ -101,30 +101,51 @@
         </div>
 
         <aside id="chaos-panel" class="chaos-panel" aria-label="Command the Nut">
+          <div class="chaos-panel-glow" aria-hidden="true"></div>
+          <div class="chaos-panel-grid" aria-hidden="true"></div>
           <div class="chaos-head">
+            <p class="chaos-eyebrow">Island ops · Tue & Fri 16:00 UTC</p>
             <h2>Command the Nut</h2>
-            <p>Players write the backlog. The cloud agent ships majority will Tue &amp; Fri.</p>
+            <p class="chaos-lead">Write missions. Rank the queue. Majority will ships to the island.</p>
+            <div class="chaos-pipeline" aria-hidden="true">
+              <span>Crowd</span>
+              <i></i>
+              <span>Agent</span>
+              <i></i>
+              <span>Island</span>
+            </div>
             <div class="chaos-countdown" aria-live="polite">
-              <span class="chaos-countdown-label">Next AI drop</span>
+              <div class="chaos-countdown-top">
+                <span class="chaos-countdown-label">Next drop window</span>
+                <span class="chaos-countdown-pulse" aria-hidden="true"></span>
+              </div>
               <strong id="chaos-countdown">--d --h --m --s</strong>
               <span id="chaos-countdown-when" class="chaos-countdown-when"></span>
             </div>
           </div>
           <form id="chaos-form" class="chaos-form">
-            <label for="chaos-input">Tell the AI what to do to this game</label>
-            <textarea id="chaos-input" maxlength="280" rows="3" placeholder="make it 3D / dating sim / laser nuts / reverse gravity..."></textarea>
-            <div class="chaos-form-row">
-              <span id="chaos-count">0/280</span>
-              <button type="submit" class="cta chaos-submit">SUBMIT CHAOS</button>
+            <label for="chaos-input">Mission brief</label>
+            <div class="chaos-compose">
+              <textarea id="chaos-input" maxlength="280" rows="3" placeholder="make it 3D / dating sim / laser nuts / reverse gravity..."></textarea>
+              <div class="chaos-form-row">
+                <span id="chaos-count">0/280</span>
+                <button type="submit" class="cta chaos-submit">SUBMIT CHAOS</button>
+              </div>
             </div>
             <p id="chaos-status" class="chaos-status" role="status"></p>
           </form>
-          <div class="chaos-section">
-            <h3>Last Drop</h3>
+          <div class="chaos-section chaos-section-drops">
+            <div class="chaos-section-head">
+              <h3>Last drop</h3>
+              <span class="chaos-section-tag">Shipped</span>
+            </div>
             <div id="chaos-drops" class="chaos-drops">Loading drops…</div>
           </div>
-          <div class="chaos-section">
-            <h3>Crowd backlog</h3>
+          <div class="chaos-section chaos-section-ideas">
+            <div class="chaos-section-head">
+              <h3>Mission queue</h3>
+              <span class="chaos-section-tag">Vote to climb</span>
+            </div>
             <div id="chaos-ideas" class="chaos-ideas">Loading ideas…</div>
           </div>
           <div id="chaos-ad" class="ad-slot" data-nitro="fartnut-chaos" aria-hidden="true"></div>
@@ -153,8 +174,8 @@
       </div>
     </div>
   </div>
-  <script src="js/ads-config.js?v=8"></script>
-  <script type="module" src="js/main.js?v=8"></script>
-  <script type="module" src="js/ads.js?v=8"></script>
+  <script src="js/ads-config.js?v=9"></script>
+  <script type="module" src="js/main.js?v=9"></script>
+  <script type="module" src="js/ads.js?v=9"></script>
 </body>
 </html>
