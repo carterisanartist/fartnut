@@ -55,6 +55,14 @@ export class Game {
 
   bindInput() {
     window.addEventListener("keydown", (e) => {
+      const tag = (e.target?.tagName || "").toLowerCase();
+      const typing =
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        e.target?.isContentEditable;
+      if (typing) return;
+
       const k = e.key.toLowerCase();
       this.keys.add(k);
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
@@ -80,7 +88,11 @@ export class Game {
         this.resume();
       }
     });
-    window.addEventListener("keyup", (e) => this.keys.delete(e.key.toLowerCase()));
+    window.addEventListener("keyup", (e) => {
+      const tag = (e.target?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      this.keys.delete(e.key.toLowerCase());
+    });
 
     this.canvas.addEventListener("mousemove", (e) => {
       const rect = this.canvas.getBoundingClientRect();
