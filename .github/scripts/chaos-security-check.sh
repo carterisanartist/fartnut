@@ -31,7 +31,7 @@ fi
 
 # Dangerous patterns in browser JS
 for f in js/*.js; do
-  if grep -nE '\\beval\\s*\\(|new Function\\s*\\(|document\\.write\\s*\\(' "$f" >/dev/null; then
+  if grep -nE '([^a-zA-Z]|^)eval\(|new Function\(|document\.write\(' "$f" >/dev/null; then
     fail "dangerous eval/document.write in $f"
   fi
 done
