@@ -1,8 +1,3 @@
-# Adsterra + future verified sellers
-# After Adsterra approves fartnut.com, open:
-#   Publishers → your site → ads.txt
-# and REPLACE this file with their exact lines.
-#
-# Temporary starter entries commonly required by Adsterra (verify in dashboard):
-adsterra.com, 222235, DIRECT
-# Keep this at https://fartnut.com/ads.txt
+# Adsterra verified sellers for fartnut.com
+# Replace with Adsterra dashboard → ads.txt if they provide a full list.
+adsterra.com, 5972952, DIRECT

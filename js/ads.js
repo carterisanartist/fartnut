@@ -1,6 +1,5 @@
 /**
- * Ad loader — Adsterra (fast) primary, NitroPay optional when approved.
- * Config lives in js/ads-config.js (paste keys there, set enabled: true).
+ * Ad loader — Adsterra live, NitroPay optional later.
  */
 
 const SLOT_MAP = {
@@ -29,6 +28,18 @@ function isPlaceholderKey(key) {
   return !key || key.startsWith("PASTE_") || key.includes("XXX");
 }
 
+function loadScript(src, attrs = {}) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = src;
+    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error(`failed ${src}`));
+    document.body.appendChild(s);
+  }).catch(() => {});
+}
+
 async function loadAdsterraBanner(el, unit) {
   if (!unit || isPlaceholderKey(unit.key)) {
     hideSlot(el);
@@ -37,8 +48,11 @@ async function loadAdsterraBanner(el, unit) {
 
   showSlot(el);
   el.innerHTML = "";
+  el.style.minWidth = `${unit.width}px`;
+  el.style.minHeight = `${unit.height}px`;
 
-  // Adsterra reads a global atOptions right before invoke.js runs.
+  const domain = unit.domain || "www.highperformanceformat.com";
+
   window.atOptions = {
     key: unit.key,
     format: "iframe",
@@ -47,38 +61,79 @@ async function loadAdsterraBanner(el, unit) {
     params: {},
   };
 
-  await new Promise((resolve, reject) => {
+  await new Promise((resolve) => {
     const s = document.createElement("script");
     s.async = true;
-    s.src = `https://www.highperformanceformat.com/${unit.key}/invoke.js`;
+    s.src = `https://${domain}/${unit.key}/invoke.js`;
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error("adsterra invoke failed"));
+    s.onerror = () => {
+      hideSlot(el);
+      resolve();
+    };
     el.appendChild(s);
-  }).catch(() => {
-    hideSlot(el);
   });
 
   return true;
 }
 
-function loadAdsterraSocialBar(src) {
-  if (!src || isPlaceholderKey(src)) return;
+function loadAdsterraNative(native) {
+  if (!native?.invokeSrc || !native?.containerId) return;
+  let box = document.getElementById(native.containerId);
+  if (!box) {
+    const host = document.getElementById("menu-ad") || document.body;
+    box = document.createElement("div");
+    box.id = native.containerId;
+    box.className = "ad-native";
+    host.parentElement?.insertBefore(box, host.nextSibling);
+  }
   const s = document.createElement("script");
   s.async = true;
-  s.src = src;
-  document.body.appendChild(s);
+  s.dataset.cfasync = "false";
+  s.src = native.invokeSrc;
+  box.before(s);
+}
+
+function wireSmartlink(url) {
+  if (!url) return;
+  const btn = document.getElementById("chaos-open-btn");
+  if (!btn) return;
+  // Soft monetize: every Nth chaos-open goes via smartlink in a new tab first (optional).
+  // Keep UX safe — only attach as data for future CTAs, don't hijack navigation.
+  document.querySelectorAll("[data-smartlink]").forEach((a) => {
+    a.setAttribute("href", url);
+    a.setAttribute("rel", "sponsored noopener");
+    a.setAttribute("target", "_blank");
+  });
 }
 
 async function initAdsterra(cfg) {
-  const banners = cfg.adsterra?.banners || {};
-  const entries = Object.entries(SLOT_MAP);
-  for (const [domId, key] of entries) {
+  const a = cfg.adsterra || {};
+
+  // Social bar + popunder once (popunder delayed so first paint isn't nuked)
+  if (a.socialBarSrc) loadScript(a.socialBarSrc);
+  if (a.popunderSrc) {
+    const armPop = () => loadScript(a.popunderSrc);
+    // Arm after first meaningful click OR 8s — common for popunder networks
+    let armed = false;
+    const arm = () => {
+      if (armed) return;
+      armed = true;
+      armPop();
+    };
+    window.addEventListener("pointerdown", arm, { once: true, passive: true });
+    setTimeout(arm, 8000);
+  }
+
+  loadAdsterraNative(a.native);
+  wireSmartlink(a.smartlink);
+
+  const banners = a.banners || {};
+  for (const [domId, key] of Object.entries(SLOT_MAP)) {
     const el = document.getElementById(domId);
     if (!el) continue;
     await loadAdsterraBanner(el, banners[key]);
-    await sleep(150);
+    await sleep(200);
   }
-  loadAdsterraSocialBar(cfg.adsterra?.socialBarSrc || "");
 }
 
 function initNitro(cfg) {

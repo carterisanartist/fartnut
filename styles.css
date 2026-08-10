@@ -452,16 +452,27 @@ input:focus, select:focus {
   display: flex;
   justify-content: center;
   align-items: center;
+  max-width: 100%;
+  overflow: auto;
 }
 
 .ad-slot:not(.ad-slot-empty) {
-  min-height: 70px;
+  min-height: 50px;
   border: 1px dashed rgba(255, 246, 214, 0.12);
   background: rgba(0, 0, 0, 0.15);
+  padding: 6px;
 }
 
 .ad-slot-empty {
   display: none;
+}
+
+.ad-native {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
 }
 
 
