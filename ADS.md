@@ -10,11 +10,17 @@ Publisher / site id: `5972952`
 | 320x50 | Command the Nut |
 | 468x60 | Pause |
 | 728x90 | End screen |
-| Social Bar | Site-wide |
 | Native Banner | Under menu ad |
-| Popunder | Arms after first click or 8s |
 
-Smartlink saved for CTA use (not auto-hijacking every click).
+## Explicitly disabled
+
+| Unit | Why |
+|------|-----|
+| Social Bar | Steals / redirects site clicks |
+| Popunder | Fires on any page interaction |
+| Smartlink auto-wire | Would hijack CTAs |
+
+Re-enable only with `adsterra.allowClickHijack: true` in `js/ads-config.js` after Chromebook click QA. Default stays off even if script URLs are present.
 
 ## Update keys
 

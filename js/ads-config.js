@@ -50,21 +50,18 @@ window.__FARTNUT_ADS__ = {
       height: 300,
       domain: "www.highperformanceformat.com",
     },
-    // Social Bar
-    socialBarSrc:
-      "https://pl30787990.effectivecpmnetwork.com/f6/44/ce/f644ce8e39aee2bbc5fa3e3952a83c11.js",
-    // Popunder (fires on click/navigate — loaded after short delay)
-    popunderSrc:
-      "https://pl30787988.effectivecpmnetwork.com/48/69/29/4869299b0c3443adad272b8f7a339777.js",
-    // Native banner
+    // DISABLED — social bar + popunder hijack page clicks / redirect on interact.
+    // Do not re-enable without an explicit non-hijack test on Chromebook.
+    socialBarSrc: null,
+    popunderSrc: null,
+    // Native banner (in-flow only; no click-steal)
     native: {
       invokeSrc:
         "https://pl30787989.effectivecpmnetwork.com/335e4f1181fdf043029a221236c4f6ca/invoke.js",
       containerId: "container-335e4f1181fdf043029a221236c4f6ca",
     },
-    // Smartlink (for share / CTA, not auto-hijack)
-    smartlink:
-      "https://www.effectivecpmnetwork.com/tb41f8nr7?key=f3dfbf2a2c636633793a0c5e0078bb00",
+    // Smartlink kept for optional sponsored CTAs only — never wire to document clicks
+    smartlink: null,
   },
   nitropay: {
     enabled: false,

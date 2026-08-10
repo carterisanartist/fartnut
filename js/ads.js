@@ -109,19 +109,12 @@ function wireSmartlink(url) {
 async function initAdsterra(cfg) {
   const a = cfg.adsterra || {};
 
-  // Social bar + popunder once (popunder delayed so first paint isn't nuked)
-  if (a.socialBarSrc) loadScript(a.socialBarSrc);
-  if (a.popunderSrc) {
-    const armPop = () => loadScript(a.popunderSrc);
-    // Arm after first meaningful click OR 8s — common for popunder networks
-    let armed = false;
-    const arm = () => {
-      if (armed) return;
-      armed = true;
-      armPop();
-    };
-    window.addEventListener("pointerdown", arm, { once: true, passive: true });
-    setTimeout(arm, 8000);
+  // Hard block click-hijack formats even if someone pastes URLs back into config.
+  // Social bar + popunder redirect on any page interaction — unacceptable for gameplay.
+  const allowAnnoying = a.allowClickHijack === true;
+  if (allowAnnoying) {
+    if (a.socialBarSrc) loadScript(a.socialBarSrc);
+    if (a.popunderSrc) loadScript(a.popunderSrc);
   }
 
   loadAdsterraNative(a.native);
