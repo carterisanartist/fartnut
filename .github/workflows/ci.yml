@@ -15,7 +15,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Static entrypoints exist
+      - name: Static entrypoints + syntax
         run: |
           test -f index.html
           test -f js/main.js
@@ -24,8 +24,21 @@ jobs:
           grep -q 'js/main.js' index.html
           grep -q 'initChaosBoard' js/main.js
           grep -q '/api/health' server/index.js
-      - name: Syntax check server
-        run: node --check server/index.js && node --check server/db.js
+          node --check server/index.js && node --check server/db.js
+
+      - name: Chaos bug + security guards
+        env:
+          CHAOS_PR_BODY: ${{ github.event.pull_request.body || '' }}
+        run: |
+          chmod +x .github/scripts/chaos-security-check.sh
+          # Enforce QA/security PR markers only on chaos / cursor PRs
+          TITLE="${{ github.event.pull_request.title || '' }}"
+          USER="${{ github.event.pull_request.user.login || '' }}"
+          if echo "$TITLE" | grep -qi 'chaos drop' || echo "$USER" | grep -qi 'cursor'; then
+            .github/scripts/chaos-security-check.sh
+          else
+            CHAOS_PR_BODY= .github/scripts/chaos-security-check.sh
+          fi
 
   auto-merge-chaos:
     if: github.event_name == 'pull_request'
@@ -40,13 +53,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TITLE: ${{ github.event.pull_request.title }}
           USER: ${{ github.event.pull_request.user.login }}
+          BODY: ${{ github.event.pull_request.body }}
           NUM: ${{ github.event.pull_request.number }}
         run: |
           echo "PR #$NUM by $USER title=$TITLE"
-          if echo "$TITLE" | grep -qi 'chaos drop'; then
-            gh pr merge "$NUM" --repo "$GITHUB_REPOSITORY" --auto --squash
-          elif echo "$USER" | grep -qi 'cursor'; then
-            gh pr merge "$NUM" --repo "$GITHUB_REPOSITORY" --auto --squash
-          else
+          if ! echo "$TITLE" | grep -qi 'chaos drop' && ! echo "$USER" | grep -qi 'cursor'; then
             echo "Not a chaos/cursor PR — skip auto-merge"
+            exit 0
           fi
+          if ! echo "$BODY" | grep -qi 'CHAOS_QA_PASS:[[:space:]]*yes'; then
+            echo "Missing CHAOS_QA_PASS: yes — refusing auto-merge"
+            exit 1
+          fi
+          if ! echo "$BODY" | grep -qi 'CHAOS_SECURITY_PASS:[[:space:]]*yes'; then
+            echo "Missing CHAOS_SECURITY_PASS: yes — refusing auto-merge"
+            exit 1
+          fi
+          gh pr merge "$NUM" --repo "$GITHUB_REPOSITORY" --auto --squash
