@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 
   <!-- NitroPay: set window.nitroAds siteId after approval, then uncomment script -->
   <script>
@@ -106,7 +106,7 @@
           <div class="chaos-head">
             <p class="chaos-eyebrow">Island ops · Tue & Fri 16:00 UTC</p>
             <h2>Command the Nut</h2>
-            <p class="chaos-lead">Write missions. Rank the queue. Majority will ships to the island.</p>
+            <p class="chaos-lead">Write missions. Rank the queue. The cloud agent only ships when the #1 idea has 3+ votes.</p>
             <div class="chaos-pipeline" aria-hidden="true">
               <span>Crowd</span>
               <i></i>
@@ -121,6 +121,10 @@
               </div>
               <strong id="chaos-countdown">--d --h --m --s</strong>
               <span id="chaos-countdown-when" class="chaos-countdown-when"></span>
+            </div>
+            <div id="chaos-agent-status" class="chaos-agent-status chaos-agent-hold" role="status">
+              <strong>Cloud agent: on hold</strong>
+              <p>Scheduler is running Tue &amp; Fri, but it skips unless the top idea has 3 votes. It has not changed the game yet.</p>
             </div>
           </div>
           <form id="chaos-form" class="chaos-form">
@@ -137,7 +141,7 @@
           <div class="chaos-section chaos-section-drops">
             <div class="chaos-section-head">
               <h3>Last drop</h3>
-              <span class="chaos-section-tag">Shipped</span>
+              <span id="chaos-drops-tag" class="chaos-section-tag">Not shipped yet</span>
             </div>
             <div id="chaos-drops" class="chaos-drops">Loading drops…</div>
           </div>
@@ -174,8 +178,8 @@
       </div>
     </div>
   </div>
-  <script src="js/ads-config.js?v=10"></script>
-  <script type="module" src="js/main.js?v=10"></script>
-  <script type="module" src="js/ads.js?v=10"></script>
+  <script src="js/ads-config.js?v=11"></script>
+  <script type="module" src="js/main.js?v=11"></script>
+  <script type="module" src="js/ads.js?v=11"></script>
 </body>
 </html>

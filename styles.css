@@ -562,6 +562,48 @@ input:focus, select:focus {
   opacity: 0.8;
 }
 
+.chaos-agent-status {
+  margin-top: 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.chaos-agent-status strong {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chaos-agent-status p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.92;
+}
+
+.chaos-agent-hold {
+  border: 1px solid rgba(196, 92, 38, 0.55);
+  background: rgba(196, 92, 38, 0.14);
+}
+
+.chaos-agent-armed {
+  border: 1px solid rgba(154, 205, 50, 0.5);
+  background: rgba(154, 205, 50, 0.12);
+}
+
+.chaos-drop-note {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 211, 106, 0.8);
+}
+
+.chaos-drop-bootstrap {
+  opacity: 0.85;
+}
+
 .chaos-form {
   padding-top: 16px;
 }

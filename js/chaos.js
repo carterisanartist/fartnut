@@ -1,4 +1,6 @@
 const STORAGE_KEY = "fartnut_voter_v1";
+/** Must match CHAOS_MIN_VOTES in .github/workflows/chaos.yml */
+const MIN_SHIP_VOTES = 3;
 
 function getVoterId() {
   try {
@@ -92,13 +94,57 @@ export function initChaosBoard() {
         api("/api/ideas?limit=40"),
         api("/api/drops?limit=3"),
       ]);
-      renderIdeas(ideasData.ideas || []);
-      renderDrops(dropsData.drops || []);
+      const ideas = ideasData.ideas || [];
+      const drops = dropsData.drops || [];
+      renderIdeas(ideas);
+      renderDrops(drops);
+      renderAgentStatus(ideas, drops);
     } catch (err) {
       ideasEl.innerHTML = `<p class="chaos-empty">Board offline — try again soon.</p>`;
       dropsEl.innerHTML = `<p class="chaos-empty">No drops yet.</p>`;
       if (status) status.textContent = err.message || "Board offline";
     }
+  }
+
+  function isRealDrop(drop) {
+    if (!drop) return false;
+    const ids = Array.isArray(drop.idea_ids) ? drop.idea_ids : [];
+    if (ids.length > 0) return true;
+    const summary = String(drop.summary || "").toLowerCase();
+    return summary.length > 0 && !summary.includes("bootstrap");
+  }
+
+  function renderAgentStatus(ideas, drops) {
+    const el = document.getElementById("chaos-agent-status");
+    const tag = document.getElementById("chaos-drops-tag");
+    const shipped = drops.some(isRealDrop);
+    const top = ideas[0];
+    const votes = Number(top?.votes || 0);
+    const need = MIN_SHIP_VOTES;
+    const armed = Boolean(top) && votes >= need;
+
+    if (tag) tag.textContent = shipped ? "Shipped" : "Not shipped yet";
+    if (!el) return;
+
+    el.classList.toggle("chaos-agent-hold", !armed);
+    el.classList.toggle("chaos-agent-armed", armed);
+
+    if (!top) {
+      el.innerHTML = `<strong>Cloud agent: on hold</strong><p>No missions in queue. Submit one, then get it to ${need} votes. The agent has not changed the game yet.</p>`;
+      return;
+    }
+
+    if (!armed) {
+      el.innerHTML = `<strong>Cloud agent: on hold</strong><p>Top idea has ${votes} of ${need} votes, so the Tue/Fri run skips to save cost. The cloud agent has not changed the game yet — upvote “${escapeHtml(top.text)}” to arm the next drop.</p>`;
+      return;
+    }
+
+    if (!shipped) {
+      el.innerHTML = `<strong>Cloud agent: armed</strong><p>Top idea is at ${votes} votes (need ${need}). Next Tue/Fri 16:00 UTC window should launch the cloud agent and open a PR. Nothing has shipped to the island yet.</p>`;
+      return;
+    }
+
+    el.innerHTML = `<strong>Cloud agent: live</strong><p>Top idea is at ${votes} votes. Majority will keeps shipping on the Tue/Fri window.</p>`;
   }
 
   function renderIdeas(ideas) {
@@ -147,24 +193,27 @@ export function initChaosBoard() {
 
   function renderDrops(drops) {
     if (!drops.length) {
-      dropsEl.innerHTML = `<p class="chaos-empty">No drops logged. First ship lands after the crowd ranks a mission.</p>`;
+      dropsEl.innerHTML = `<p class="chaos-empty">No agent drops yet. First ship lands after a mission hits ${MIN_SHIP_VOTES} votes.</p>`;
       return;
     }
     dropsEl.innerHTML = drops
-      .map(
-        (drop) => `
-      <article class="chaos-drop">
+      .map((drop) => {
+        const real = isRealDrop(drop);
+        return `
+      <article class="chaos-drop${real ? "" : " chaos-drop-bootstrap"}">
         <div class="chaos-drop-meta">
           <time>${escapeHtml(drop.created_at)}</time>
           ${
-            drop.pr_url
-              ? `<a href="${escapeHtml(drop.pr_url)}" target="_blank" rel="noopener">View PR</a>`
-              : ""
+            real
+              ? drop.pr_url
+                ? `<a href="${escapeHtml(drop.pr_url)}" target="_blank" rel="noopener">View PR</a>`
+                : ""
+              : `<span class="chaos-drop-note">Board online — not a gameplay ship</span>`
           }
         </div>
         <p>${escapeHtml(drop.summary)}</p>
-      </article>`
-      )
+      </article>`;
+      })
       .join("");
   }
 
