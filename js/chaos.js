@@ -228,7 +228,7 @@ export function initChaosBoard() {
   });
 }
 
-/** Matches GitHub Action cron: Tue & Fri 16:00 UTC */
+/** Matches GitHub Action cron: Tue & Fri 16:01 UTC */
 function nextChaosDrop(from = new Date()) {
   const utc = new Date(from.getTime());
   const candidates = [];
@@ -238,7 +238,7 @@ function nextChaosDrop(from = new Date()) {
       utc.getUTCMonth(),
       utc.getUTCDate() + dayOffset,
       16,
-      0,
+      1,
       0,
       0
     ));
