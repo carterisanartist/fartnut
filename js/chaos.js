@@ -1,3 +1,5 @@
+import { track } from "./track.js";
+
 const STORAGE_KEY = "fartnut_voter_v1";
 /** Must match CHAOS_MIN_VOTES in .github/workflows/chaos.yml */
 const MIN_SHIP_VOTES = 3;
@@ -77,6 +79,7 @@ export function initChaosBoard() {
       });
       if (input) input.value = "";
       if (count) count.textContent = "0/280";
+      track("chaos_submit");
       if (status) {
         status.textContent = result.deduped
           ? "Already on the board — upvote it instead."
@@ -177,6 +180,7 @@ export function initChaosBoard() {
             method: "POST",
             body: "{}",
           });
+          if (!result.alreadyVoted) track("chaos_vote");
           if (status) {
             status.textContent = result.alreadyVoted
               ? "You already voted that one."

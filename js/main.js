@@ -1,5 +1,6 @@
 import { Game, SKINS, SKIN_ORDER } from "./game.js";
 import { initChaosBoard } from "./chaos.js";
+import { track } from "./track.js";
 
 const canvas = document.getElementById("game");
 const menu = document.getElementById("menu");
@@ -124,6 +125,7 @@ function escapeHtml(str) {
 const game = new Game(canvas, ui);
 
 function begin() {
+  track("drop_in");
   game.audio.resume();
   game.start({
     seed: seedInput.value.trim(),

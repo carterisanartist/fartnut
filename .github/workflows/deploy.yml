@@ -13,12 +13,44 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-
-      - name: Deploy to Fly
+      - name: Deploy to Contabo over SSH
+        id: contabo
         env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: flyctl deploy --ha=false --remote-only
+          CONTABO_SSH_KEY: ${{ secrets.CONTABO_SSH_KEY }}
+          CONTABO_HOST: ${{ secrets.CONTABO_HOST }}
+          CONTABO_USER: ${{ secrets.CONTABO_USER }}
+          CONTABO_PORT: ${{ secrets.CONTABO_PORT }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${CONTABO_SSH_KEY:-}" ]]; then
+            echo "CONTABO_SSH_KEY is not set — skipping rsync deploy."
+            echo "Host-side git sync (deploy/fartnut-git-sync.*) or laptop ./deploy/push.sh still applies."
+            echo "skipped=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skipped=0" >> "$GITHUB_OUTPUT"
+          HOST="${CONTABO_HOST:-89.117.151.233}"
+          USER="${CONTABO_USER:-root}"
+          PORT="${CONTABO_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$CONTABO_SSH_KEY" > ~/.ssh/contabo_key
+          chmod 600 ~/.ssh/contabo_key
+          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          export RSYNC_RSH="ssh -i $HOME/.ssh/contabo_key -p $PORT -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o IPQoS=none -o ServerAliveInterval=10 -o ServerAliveCountMax=6"
+          REMOTE=/opt/fartnut
+          ssh -i "$HOME/.ssh/contabo_key" -p "$PORT" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new \
+            "${USER}@${HOST}" "sudo mkdir -p '$REMOTE' && sudo chown \"\$(id -u):\$(id -g)\" '$REMOTE'"
+          rsync -a --delete \
+            --exclude node_modules \
+            --exclude .git \
+            --exclude data \
+            --exclude .env \
+            --exclude '*.db' \
+            ./ "${USER}@${HOST}:${REMOTE}/"
+          ssh -i "$HOME/.ssh/contabo_key" -p "$PORT" -o IdentitiesOnly=yes \
+            "${USER}@${HOST}" "sudo bash '$REMOTE/deploy/install-on-host.sh'"
+          echo "Contabo deploy finished."
 
       - name: Smoke check
         id: smoke
@@ -33,14 +65,6 @@ jobs:
           done
           echo "Smoke check failed"
           exit 1
-
-      - name: Rollback on smoke failure
-        if: failure() && steps.smoke.outcome == 'failure'
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: |
-          echo "Rolling back Fly release"
-          flyctl releases rollback -a fartnut -y || true
 
       - name: Capture commit message
         id: meta

@@ -20,11 +20,16 @@ jobs:
           test -f index.html
           test -f js/main.js
           test -f js/chaos.js
+          test -f js/track.js
           test -f server/index.js
+          test -f robots.txt
+          test -f sitemap.xml
+          test -f google10e81272a9d712c4.html
           grep -q 'js/main.js' index.html
           grep -q 'initChaosBoard' js/main.js
           grep -q '/api/health' server/index.js
-          node --check server/index.js && node --check server/db.js
+          grep -q 'google10e81272a9d712c4' google10e81272a9d712c4.html
+          node --check server/index.js && node --check server/db.js && node --check server/stats.js
 
       - name: Chaos bug + security guards
         env:

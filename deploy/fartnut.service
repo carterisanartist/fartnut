@@ -1,0 +1,22 @@
+[Unit]
+Description=FartNut game and Chaos Board
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/fartnut
+Environment=NODE_ENV=production
+Environment=HOST=172.22.1.1
+Environment=PORT=8789
+Environment=DATA_DIR=/var/lib/fartnut
+EnvironmentFile=/opt/fartnut/.env
+ExecStart=/usr/bin/node /opt/fartnut/server/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

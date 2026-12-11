@@ -1,0 +1,9 @@
+[Unit]
+Description=Pull FartNut from GitHub and reinstall on Contabo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/fartnut/deploy/fartnut-git-sync.sh
+Nice=10

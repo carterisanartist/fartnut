@@ -2,8 +2,8 @@ name: Chaos Agent
 
 on:
   schedule:
-    # Tue & Fri 16:00 UTC
-    - cron: "0 16 * * 2,5"
+    # Tue & Fri 16:01 UTC (cron nudged from :00 to re-arm after GitHub disabled_inactivity)
+    - cron: "1 16 * * 2,5"
   workflow_dispatch:
 
 jobs:

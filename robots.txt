@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /pixel.gif
+
+Sitemap: https://fartnut.com/sitemap.xml

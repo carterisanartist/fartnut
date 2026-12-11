@@ -5,13 +5,26 @@ import { cors } from "hono/cors";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { openDb } from "./db.js";
+import { readFileSync } from "node:fs";
+import { openDb, seedBoardIfEmpty } from "./db.js";
+import {
+  dashboardAuthorized,
+  dashboardSummary,
+  recordEvent,
+  recordPageView,
+} from "./stats.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const PORT = Number(process.env.PORT || 8080);
+const HOST = process.env.HOST || "0.0.0.0";
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 const INTERNAL_SECRET = process.env.CHAOS_INTERNAL_SECRET || "";
+const DASHBOARD_TOKEN = process.env.DASHBOARD_TOKEN || "";
+const PIXEL_GIF = Buffer.from(
+  "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
+  "base64"
+);
 const MAX_IDEA_LEN = 280;
 const MIN_IDEA_LEN = 3;
 const SUBMIT_LIMIT = 5;
@@ -25,6 +38,7 @@ const BLOCKLIST = [
 ];
 
 const db = openDb(DATA_DIR);
+seedBoardIfEmpty(db);
 const app = new Hono();
 
 app.use(
@@ -37,6 +51,73 @@ app.use(
 );
 
 app.get("/api/health", (c) => c.json({ ok: true, service: "fartnut-chaos" }));
+
+function requestIp(c) {
+  return (
+    c.req.header("fly-client-ip") ||
+    c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ||
+    c.req.header("x-real-ip") ||
+    "unknown"
+  );
+}
+
+app.get("/pixel.gif", (c) => {
+  const url = new URL(c.req.url);
+  recordEvent(db, {
+    name: "pixel",
+    path: url.searchParams.get("p") || "/",
+    ip: requestIp(c),
+    ua: c.req.header("user-agent") || "",
+    secret: INTERNAL_SECRET,
+  });
+  return c.body(PIXEL_GIF, 200, {
+    "Content-Type": "image/gif",
+    "Cache-Control": "no-store",
+  });
+});
+
+app.post("/api/track", async (c) => {
+  const ip = requestIp(c);
+  if (!allowRate(`track:${ip}`, 120)) {
+    return c.json({ error: "Too many events" }, 429);
+  }
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Bad JSON" }, 400);
+  }
+  const ok = recordEvent(db, {
+    name: String(body?.name || ""),
+    path: String(body?.path || "/"),
+    ip,
+    ua: c.req.header("user-agent") || "",
+    secret: INTERNAL_SECRET,
+  });
+  if (!ok) return c.json({ error: "Unknown event" }, 400);
+  return c.json({ ok: true });
+});
+
+function dashboardToken(c) {
+  return c.req.header("X-Dashboard-Token") || c.req.query("token") || "";
+}
+
+app.get("/dashboard", (c) => {
+  if (!dashboardAuthorized(dashboardToken(c), DASHBOARD_TOKEN)) {
+    return c.text("Not found", 404);
+  }
+  const html = readFileSync(path.join(ROOT, "dashboard.html"), "utf8");
+  return c.html(html);
+});
+
+app.get("/api/dashboard", (c) => {
+  if (!dashboardAuthorized(dashboardToken(c), DASHBOARD_TOKEN)) {
+    return c.json({ error: "Not found" }, 404);
+  }
+  return c.json(dashboardSummary(db));
+});
+
+app.get("/favicon.ico", (c) => c.redirect("/favicon.svg", 302));
 
 app.use("/js/*", async (c, next) => {
   await next();
@@ -190,6 +271,21 @@ app.post("/api/internal/drops", async (c) => {
   return c.json({ ok: true, dropId });
 });
 
+app.use("/*", async (c, next) => {
+  await next();
+  if (c.req.method !== "GET" || c.res.status !== 200) return;
+  const url = new URL(c.req.url);
+  recordPageView(db, {
+    path: url.pathname,
+    ip: requestIp(c),
+    ua: c.req.header("user-agent") || "",
+    referer: c.req.header("referer") || "",
+    search: url.search,
+    purpose: `${c.req.header("sec-purpose") || ""} ${c.req.header("purpose") || ""}`,
+    secret: INTERNAL_SECRET,
+  });
+});
+
 app.use("/*", serveStatic({ root: "." }));
 
 app.notFound((c) => {
@@ -246,5 +342,5 @@ function safeJsonParse(value, fallback) {
   }
 }
 
-console.log(`FartNut chaos server on :${PORT} (data: ${DATA_DIR})`);
-serve({ fetch: app.fetch, port: PORT, hostname: "0.0.0.0" });
+console.log(`FartNut chaos server on ${HOST}:${PORT} (data: ${DATA_DIR})`);
+serve({ fetch: app.fetch, port: PORT, hostname: HOST });

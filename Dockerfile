@@ -16,7 +16,8 @@ ENV DATA_DIR=/data
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY server ./server
-COPY index.html styles.css og-card.jpg og-card.png ads.txt ./
+COPY index.html styles.css og-card.jpg og-card.png ads.txt favicon.svg ./
+COPY robots.txt sitemap.xml google10e81272a9d712c4.html dashboard.html ./
 COPY js ./js
 COPY CHANGELOG_CHAOS.md ./CHANGELOG_CHAOS.md
 
